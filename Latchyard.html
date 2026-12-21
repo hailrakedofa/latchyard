@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Rehearse OpenZeppelin timelock handoffs offline. Scrub a UTC timeline, see predecessor gates, and export an ordered run sheet.">
+<title>Latchyard · Timelock handoff planner</title>
+<style>*{box-sizing:border-box}[hidden]{display:none!important}:root{color-scheme:light;--paper:#f5f2e8;--white:#fffdf7;--ink:#182e32;--sub:#4d5f60;--line:#d3d7c7;--yard:#102e36;--yard2:#153940;--light:#edf5e8;--mint:#8edccc;--signal:#def781;--peach:#ffb08d;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 var(--sans);font-variant-numeric:tabular-nums}button,input,select,textarea{font:inherit;color:inherit}button,a,input,select,textarea,summary{touch-action:manipulation}button,summary,a{cursor:pointer}a{color:inherit}button{font-weight:660}button:disabled{cursor:default;opacity:.52}button:hover:not(:disabled){filter:brightness(.94)}:focus-visible{outline:3px solid #ad470b;outline-offset:3px}.desk :focus-visible{outline-color:var(--signal)}.wrap{width:min(1210px,calc(100% - 76px));margin:auto}.sr,.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}.skip:focus{position:fixed;top:8px;left:8px;z-index:99;background:white;padding:10px}.top{height:65px;display:flex;align-items:center;gap:22px;border-bottom:1px solid #cbd1c3}.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;font-size:24px;font-weight:750;letter-spacing:-1.4px}.edition,.offline,.kicker,.overline,.eyebrow,.metric-label,.id,.deck,.quiet,.legend,.axis,.delta,.rowkey,.cursor-edges,.foot{font-family:var(--mono)}.edition{font-size:10px;font-weight:650;letter-spacing:1.45px;color:#536463}.edition i{font-style:normal;margin:0 3px;color:#9aa28d}.offline{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11px;color:#375143}.offline b,.lamp{width:8px;height:8px;border-radius:50%;background:#377758}.brief{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin:36px 0 24px}.kicker,.eyebrow,.overline,.metric-label{font-size:10px;line-height:1.3;font-weight:750;letter-spacing:1.65px}.kicker,.eyebrow{color:#48615a}.kicker,.overline{margin:0 0 9px;display:flex;align-items:center;gap:9px}.rule{background:#759573;height:2px;width:28px}h1,h2,h3,p{margin:0}h1{font-size:clamp(39px,6vw,64px);letter-spacing:-.069em;line-height:.99;font-weight:710}.lead{max-width:630px;margin-top:13px;color:var(--sub);font-size:clamp(14px,1.4vw,17px);line-height:1.45}.load-tools,.sheet-actions,.dialog-actions,.pages{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.btn,.small-dark{border-radius:5px;min-height:40px;padding:7px 13px;font-size:13px;border:1px solid transparent;line-height:1.3}.light{border-color:#acb9ad;background:var(--white)}.text{background:transparent;color:#465d53;text-decoration:underline;text-underline-offset:4px}.primary{background:#264f3a;color:white;border-color:#264f3a}.small{min-height:34px;font-size:12px}.desk{border-radius:14px;background:var(--yard);color:var(--light);box-shadow:0 5px 0 #dadccd;overflow:hidden}.desk-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px 27px 14px}.overline{color:#bbd4c8}.lamp{display:inline-block;background:var(--signal);width:7px;height:7px}.desk-header h2{font-size:clamp(26px,3.3vw,38px);letter-spacing:-1.6px;line-height:1.1;font-weight:640;overflow-wrap:anywhere}.deck{margin-top:5px;font-size:11px;color:#c1d7d1}.impact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 27px;border-top:1px solid #36565a;border-bottom:1px solid #36565a;padding:12px 0}.impact>div{padding:0 15px;border-left:1px solid #36565a;min-width:0}.impact>div:first-child{border:0;padding-left:0}.metric-label{display:block;color:#adc5c2;letter-spacing:1px;font-size:9px}.impact strong{font:650 clamp(21px,2.8vw,31px)/1.2 var(--mono);letter-spacing:-1.4px;color:#f3f7ec;overflow-wrap:anywhere}.impact>div:first-child strong{color:var(--signal)}.board-toolbar{display:flex;gap:9px;align-items:end;padding:14px 27px 15px;background:linear-gradient(90deg,#193b41,transparent)}label{display:block;font-size:12px;font-weight:650}.board-toolbar label{color:#c8dad2;margin-bottom:4px}.board-toolbar select,.board-toolbar input,.search-label input,.small-dark{background:#193d43;border:1px solid #5b7777;color:#f2f7f1;border-radius:5px;min-height:34px}.board-toolbar select{width:min(280px,100%);padding:4px 9px;min-width:0}.board-toolbar>div:first-child{min-width:0}.add-hold input{width:99px;padding:4px 8px}.small-dark{padding:6px 9px;font-size:12px}.track-controls{margin:0 27px;border-top:1px solid #3e5c60;padding:14px 0 7px;display:flex;align-items:center;justify-content:space-between;gap:8px}.track-controls h3{font-size:17px;letter-spacing:-.4px}.quiet,.legend,.axis,.pages{font-size:10px;color:#c2d4d0}.search-label input{width:165px;padding:4px 8px;font:11px var(--mono)}.search-label input::placeholder{color:#bed1cd}.tracks{padding:0 17px}.track,.axis{display:grid;grid-template-columns:minmax(134px,.48fr) minmax(160px,1.6fr) minmax(77px,.22fr);gap:14px;align-items:center}.track{background:transparent;color:inherit;border:1px solid transparent;border-top-color:#2b4b50;border-radius:5px;width:100%;text-align:left;padding:8px 9px;min-height:49px}.track[aria-pressed="true"]{border-color:#7f9c86;background:#1c4144}.track:hover{background:#214449}.row-name{font-size:13px;line-height:1.25;display:block;overflow-wrap:anywhere}.rowkey{display:block;font-size:10px;line-height:1.25;color:#bad1cc;font-weight:450;overflow-wrap:anywhere;margin-top:2px}.rail{position:relative;height:23px;min-width:0;background:repeating-linear-gradient(90deg,#3b575b 0,#3b575b 1px,transparent 1px,transparent 25%)}.rail:before{position:absolute;left:0;right:0;top:11px;border-top:1px solid #476366;content:""}.segment,.post,.needle{position:absolute;display:block}.segment{top:8px;height:7px}.segment.timer{background:#83c5b6;border-radius:2px}.segment.hold{top:9px;height:5px;background:repeating-linear-gradient(120deg,#f4a084 0,#f4a084 3px,#71585a 3px,#71585a 5px)}.post{transform:translateX(-50%)}.qmark{width:2px;background:#e8efdd;top:6px;height:11px}.bmark{height:17px;width:3px;background:#f8cbad;top:3px;z-index:1;box-shadow:0 0 0 1px #16383e}.smark{background:var(--signal);width:10px;height:10px;top:6px;transform:translateX(-50%) rotate(45deg);border:1px solid #16383e;z-index:2}.needle{top:0;bottom:0;z-index:3;border-left:2px dotted #e2edfa}.delta{justify-self:end;color:#c2d2ce;text-align:right;font-size:11px}.delta.gain{color:#f6ba9d}.axis{margin:2px 27px 0}.axis>div{display:flex;justify-content:space-between;gap:4px;font-size:10px}.axis>span:last-child{text-align:right}.board-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 27px 16px;gap:10px}.legend{display:flex;gap:11px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:5px}.lg{display:inline-block}.lg.wait{width:15px;height:5px;border-radius:1px;background:#83c5b6}.lg.gate{width:15px;height:5px;background:repeating-linear-gradient(120deg,#f4a084 0,#f4a084 3px,#71585a 3px,#71585a 5px)}.lg.mark{height:12px;width:3px;background:#f8cbad}.lg.final{width:7px;height:7px;background:var(--signal);transform:rotate(45deg)}.empty{padding:20px 27px;color:#d6e4dc}
+.lower{display:grid;grid-template-columns:1fr 1.14fr;gap:13px;margin-top:18px}.panel{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:19px 21px;min-width:0}.row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.panel h2,dialog h2{font-size:24px;letter-spacing:-1px;line-height:1.2}.eyebrow{margin-bottom:7px;font-size:9px}.badge,.id{font:650 10px var(--mono);padding:4px 7px;border-radius:3px;overflow-wrap:anywhere}.badge{background:#ddebd9;color:#23513b}.badge[data-code=blocked]{background:#f7d6c3;color:#6a2c15}.badge[data-code=waiting],.badge[data-code=unset]{background:#e4e8e3;color:#3f5350}.id{border:1px solid var(--line);color:#47635b}.inspect>label{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0 3px}.inspect output{font:600 12px var(--mono);color:#34534a}.inspect input[type=range]{width:100%;min-height:27px;accent-color:#3b7153;margin:0}.cursor-edges{display:flex;justify-content:space-between;gap:8px;color:#56695e;font-size:10px}.exact{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:13px}.exact input,textarea,dialog input{padding:6px 8px;border:1px solid #afbbae;background:#fcfcf6;border-radius:4px;min-height:36px;min-width:0}.exact>label{width:100%}.exact input{flex:1;max-width:260px;font:12px var(--mono)}.exact .btn{min-height:36px}.detail>p{font-size:14px;color:#3c5452;margin:9px 0 12px;overflow-wrap:anywhere}.detail dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:0}.detail dl div{border-top:1px solid var(--line);padding-top:5px}.detail dt{font-size:11px;color:#52675f}.detail dd{font:650 12px var(--mono);margin:1px 0;overflow-wrap:anywhere}.detail>.btn{margin-top:10px}.sheet{margin:13px 0}.muted,.method p,.sm{color:var(--sub);font-size:13px}.sheet>p{margin:8px 0 13px}.sheet-rows{display:grid}.run{display:grid;grid-template-columns:27px minmax(120px,1.15fr) minmax(145px,.85fr) minmax(135px,.65fr);align-items:center;gap:9px;border-top:1px solid var(--line);padding:7px 0;font-size:13px}.run>*{min-width:0;overflow-wrap:anywhere}.run .num,.run time,.run .why{font:11px var(--mono);color:#435f57}.run time{font-size:12px}.run .why{text-align:right}.sheet>.small{margin-top:6px}.method{margin:17px 0 21px;border-block:1px solid var(--line);padding:13px 1px}.method summary{font-size:13px;font-weight:650}.method p{max-width:900px;margin-top:9px}.foot{border-top:1px solid var(--line);padding:13px 0 23px;display:flex;justify-content:space-between;color:#536160;font-size:10px}.error{background:#ffe0d5;color:#752605;border-left:3px solid #ae4617;padding:8px 10px;font-size:13px;margin:9px 0}.dark-error{margin:0 27px 8px}.dialog-in{padding:22px}dialog{width:min(640px,calc(100% - 22px));max-height:90vh;overflow:auto;padding:0;border:1px solid #466a5c;border-radius:12px;background:var(--white);color:var(--ink);box-shadow:0 20px 80px #08272044}dialog::backdrop{background:#0d232bd1}dialog label{margin:12px 0 4px}dialog input,dialog textarea{width:100%}dialog textarea{font:12px/1.5 var(--mono);resize:vertical}dialog .muted{margin-top:8px}.dialog-actions{margin-top:12px}
+@media(max-width:860px){.wrap{width:calc(100% - 36px)}.brief{margin:24px 0 18px;gap:12px}.load-tools{justify-content:flex-end}.lower{grid-template-columns:1fr 1fr}.desk-header{padding:17px 18px 12px}.impact,.track-controls{margin-inline:18px}.board-toolbar,.board-footer{padding-inline:18px}.tracks{padding-inline:8px}.axis{margin-inline:18px}.run{grid-template-columns:21px 1fr 1fr 1fr}.panel{padding:16px}}
+@media(max-width:650px){.wrap{width:calc(100% - 22px)}.top{height:54px;gap:8px}.edition{display:none}.brand{font-size:21px;gap:8px}.brand svg{width:29px;height:29px}.brief{align-items:flex-start;flex-direction:column;margin:21px 0 14px}.lead{margin-top:9px}.load-tools{justify-content:flex-start}.circuit{display:none}.impact{grid-template-columns:repeat(4,minmax(0,1fr));margin-inline:12px}.impact>div{padding-inline:6px}.metric-label{font-size:8px;letter-spacing:.3px}.impact strong{font-size:20px}.board-toolbar{flex-wrap:wrap;padding:10px 12px}.board-toolbar>div:first-child{flex:1;min-width:145px}.board-toolbar select{width:100%}.add-hold input{width:78px}.small-dark{min-height:33px}.track-controls{margin-inline:12px;align-items:flex-end}.track-controls h3{font-size:16px}.quiet{font-size:9px}.search-label input{width:132px}.tracks{padding-inline:6px}.track{grid-template-columns:1fr auto;gap:4px 10px;padding:8px 6px}.row-name{font-size:13px}.rowkey{display:inline;font-size:9px}.rail{grid-row:2;grid-column:1/-1;height:22px}.delta{grid-row:1;grid-column:2}.track .lab{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}.axis{display:block;margin:1px 12px 0}.axis>span{display:none}.board-footer{padding:9px 12px 12px;flex-wrap:wrap}.legend{gap:8px;font-size:9px}.lower{grid-template-columns:1fr;margin-top:13px;gap:9px}.sheet{margin:9px 0}.panel{padding:14px 12px}.sheet-actions{align-items:flex-start}.run{grid-template-columns:22px 1fr 1fr;gap:4px 7px}.run .why{grid-column:2/-1;text-align:left;font-size:10px}.dialog-in{padding:14px}.exact input{max-width:none}.desk-header{padding:15px 12px}.method{margin:12px 0}.foot{gap:8px}}
+@media(max-width:360px){.impact{grid-template-columns:1fr 1fr;row-gap:10px}.impact>div:nth-child(3){padding:0;border:0}.track-controls{align-items:stretch;flex-direction:column}.search-label input{width:100%}.exact>input{width:100%}.row-head .id{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media print{body{background:white}.wrap{max-width:none;width:100%}.top,.load-tools,.desk,.lower,.foot,.method,.sheet-actions,#show-more,.skip{display:none!important}.brief{margin:0 0 8mm}.sheet{border:none;padding:0}.run{break-inside:avoid}h1{font-size:30pt}.lead:after{content:" This is a projected rehearsal, not recorded execution."}}
+
+.lg.cur{height:12px;border-left:2px dotted #e2edfa}.legend span span{display:inline}.paper-meta{display:none}
+@media print{.brief{display:none}.paper-meta{display:block;color:#132c28;font:600 11pt var(--mono);margin:3mm 0}.sheet-actions{display:none}.sheet .eyebrow{margin-bottom:3mm}.sheet .run .why{text-align:left}}
+
+#detail-title{min-width:0;max-width:100%;overflow-wrap:anywhere}
+
+.run-id{display:block;color:#53675e;font:10px/1.4 var(--mono);margin-top:2px;overflow-wrap:anywhere}</style>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to planner</a>
+<header class="top wrap">
+<a class="brand" href="#workspace" aria-label="Latchyard planner"><svg aria-hidden="true" viewBox="0 0 34 34" width="34" height="34"><rect width="34" height="34" rx="6" fill="#173944"/><g fill="none" stroke="#e9fa8a" stroke-width="2.6"><path d="M6 9h6l11 16h5M6 25h6l11-16h5"/><path d="M6 17h22" stroke="#91dccc"/></g></svg>Latchyard</a>
+<span class="edition">FIELD TOOLS <i>/</i> GOVERNANCE</span><span class="offline"><b></b>Offline workspace</span>
+</header>
+<main class="wrap" id="workspace">
+<section class="brief" aria-labelledby="title"><div><p class="kicker"><span class="rule"></span>TIMELOCK PLANNING DESK</p><h1 id="title">Rehearse the handoff.</h1><p class="lead">Move one executor slot. See which operations wait, which have slack, and when the whole queue can move.</p></div>
+<div class="load-tools"><button id="open" class="btn light">Open plan…</button><button id="demo" class="btn text">Reset example</button></div></section>
+<dialog id="editor" aria-labelledby="edit-title"><div class="dialog-in"><div class="row-head"><div><p class="kicker">LOCAL INPUT / JSON</p><h2 id="edit-title">Open a rehearsal plan</h2></div><button class="btn light" id="close">Close</button></div><p class="muted">Load a Latchyard plan, or edit this copy. Use one UTC timestamp, fixed delay and optional predecessor per operation. Nothing is uploaded.</p>
+<label for="jsonfile">Read a local JSON file</label><input id="jsonfile" type="file" accept=".json,application/json"><label for="jsontext">Plan JSON</label><textarea id="jsontext" spellcheck="false" autocomplete="off" rows="10"></textarea>
+<p id="import-error" class="error" role="alert" hidden></p><p id="file-note" class="muted sm" role="status"></p>
+<div class="dialog-actions"><button id="apply" class="btn primary">Open this plan</button><button id="cancel" class="btn light">Cancel</button></div></div></dialog>
+<section class="desk" aria-labelledby="desk-title">
+<div class="desk-header"><div><p class="overline"><span class="lamp"></span>REHEARSAL BOARD</p><h2 id="desk-title">Harbor handover</h2><p class="deck" id="board-meta"></p></div><span class="circuit" aria-hidden="true"><svg viewBox="0 0 98 45" width="98" height="45"><path d="M3 10h24l25 24h41M3 34h39l26-24h25M3 22h90" stroke="#4b756f" stroke-width="2" fill="none"/><g fill="#dbf58a"><circle cx="27" cy="10" r="4"/><circle cx="69" cy="10" r="4"/><circle cx="52" cy="34" r="4"/></g></svg></span></div>
+<div class="impact"><div><span class="metric-label">HELD REQUEST</span><strong id="held">+90m</strong></div><div><span class="metric-label">DEPENDENTS LATER</span><strong id="later">2</strong></div><div><span class="metric-label">DEPENDENTS ON TIME</span><strong id="absorbed">1</strong></div><div><span class="metric-label">LAST SLOT</span><strong id="last">11:20</strong></div></div>
+<div class="board-toolbar"><div><label for="focus">Hold one executor</label><select id="focus"></select></div><div class="add-hold"><label for="hold">Extra hold (min)</label><input type="number" id="hold" min="0" max="10080" step="1" inputmode="numeric"></div><button class="small-dark" id="baseline">Clear hold</button><button class="small-dark" id="sample-slip">Try +90 min</button></div>
+<p id="control-error" class="error dark-error" role="alert" hidden></p>
+<div class="track-controls"><div><h3>Operation tracks</h3><span class="quiet">Queue → timer → execution slot</span></div><label class="search-label"><span class="sr">Find operation by ID or label</span><input type="search" id="search" placeholder="Find an operation" autocomplete="off"></label></div>
+<div class="tracks" id="tracks" role="group" aria-label="Operation timeline"></div>
+<div id="not-found" class="empty" hidden>No matching operation. Try another ID or label.</div>
+<div class="axis" aria-hidden="true"><span></span><div id="ticks"></div><span>UTC</span></div>
+<div class="board-footer"><div class="legend"><span><i class="lg wait"></i>Timer</span><span><i class="lg gate"></i>Hold / gate</span><span><i class="lg mark"></i>Baseline</span><span><i class="lg final"></i>Scenario</span><span><i class="lg cur"></i><span id="cursor-key">Cursor</span></span></div><div class="pages" id="pages" hidden><button id="prev" class="small-dark">Prev</button><span id="page"></span><button id="next" class="small-dark">Next</button></div></div>
+</section>
+<div class="lower">
+<section class="panel inspect" aria-labelledby="inspect-title"><div class="eyebrow">01 / INSPECTION POINT</div><div class="row-head"><h2 id="inspect-title">Read the clock</h2><span id="state-tag" class="badge"></span></div><label for="cursor">Rehearsal cursor <output id="cursor-stamp" for="cursor"></output></label><input id="cursor" type="range" step="1"><div class="cursor-edges"><span id="start-time"></span><span id="end-time"></span></div>
+<div class="exact"><label for="at">Exact UTC time</label><input id="at" type="datetime-local" step="1"><button id="jump" class="btn light">Set time</button></div><p id="time-error" class="error" role="alert" hidden></p></section>
+<section class="panel detail" aria-labelledby="detail-title"><div class="eyebrow">02 / SELECTED OPERATION</div><div class="row-head"><h2 id="detail-title" tabindex="-1"></h2><span class="id" id="detail-id"></span></div><p id="explain"></p>
+<dl id="detail-grid"></dl><button id="jump-gate" class="btn light small" hidden>Inspect predecessor</button></section></div>
+<section class="sheet panel" aria-labelledby="sheet-title"><div class="row-head"><div><div class="eyebrow">03 / HANDOFF</div><h2 id="sheet-title">Execution order</h2></div><div class="sheet-actions"><button id="export-csv" class="btn primary">Export run sheet</button><button id="export-plan" class="btn light">Save plan JSON</button><button id="print" class="btn light">Print</button></div></div><p id="paper-meta" class="paper-meta"></p><p class="muted">Projected UTC slots in dependency-safe order. Equal timestamps still require ordered successful calls.</p><div id="sheet-rows" class="sheet-rows"></div><button id="show-more" class="btn light small" hidden></button>
+</section>
+<details class="method"><summary>What this rehearsal does and does not check</summary><div><p>This planner mirrors the timing and predecessor gates in OpenZeppelin Contracts v5.4.0 TimelockController. It treats operation IDs as local aliases. A clock can show Ready before its predecessor is Done. Each projected slot is the latest of its timer, its executor’s no-earlier-than time, and its predecessor’s projected completion.</p><p>Each row assumes one successful schedule and execution, a fixed minimum delay, the necessary roles, and no cancellation, revert, reorg, gas or inclusion delay. A hold is a planning assumption, not an on-chain action. Slots at the same second require parent-first ordering. No actual execution or account access occurs. Change the plan if any assumption changes.</p></div></details>
+<p class="sr" id="announce" role="status"></p></main>
+<footer class="foot wrap"><b>Latchyard</b><span>Local rehearsal. No RPC. No wallet.</span></footer>
+<script>/* Latchyard: a bounded whole-second rehearsal, not a chain client. */
+const Latch = (() => {
+  'use strict';
+  const SCHEMA = 'latchyard/plan-v1', MAX_OPS = 200, MAX_BYTES = 512 * 1024;
+  const MAX_DELAY = 315360000, MAX_HOLD = 10080, MAX_TIME = 253402300799;
+  const forbidden = /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u;
+  function fail(message) { throw new Error(message); }
+  function object(x, label) { if (!x || typeof x !== 'object' || Array.isArray(x)) fail(label+' must be an object.'); return x; }
+  function fields(obj, keys, label) { for (const k of Object.keys(obj)) if (!keys.includes(k)) fail(label+' contains an unknown field: '+k.slice(0,60)+'.'); }
+  function string(x, max, label) {
+    if(typeof x !== 'string' || !x.trim() || x !== x.trim() || x.length>max || forbidden.test(x))
+      fail(label+' must be 1–'+max+' characters, without outer whitespace or control characters.');
+    return x;
+  }
+  function id(x, label) { if(typeof x!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(x)) fail(label+' needs a 1–48 character ASCII ID (letters, digits, dot, dash or underscore).'); return x; }
+  function integer(x, low, high, label) { if (!Number.isSafeInteger(x)||x<low||x>high) fail(label+' must be a whole number from '+low+' to '+high+'.'); return x; }
+  const iso = s => new Date(s*1000).toISOString().replace('.000Z','Z');
+  function utc(s,label='Timestamp') {
+    if(typeof s!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s)) fail(label+' must use YYYY-MM-DDTHH:mm:ssZ (UTC).');
+    const t=Date.parse(s)/1000;
+    if(!Number.isSafeInteger(t)||t<31536000||t>MAX_TIME||iso(t)!==s) fail(label+' is not a real UTC time in 1971–9999.');
+    return t;
+  }
+  function boundedTime(s, label) { if(s>MAX_TIME) fail(label+' falls after year 9999.'); return s; }
+  function parse(input) {
+    if(typeof input!=='string'||input.length>MAX_BYTES||new TextEncoder().encode(input).length>MAX_BYTES)fail('Plan exceeds 512 KiB.');
+    let p;try{p=JSON.parse(input.replace(/^\uFEFF/,''));}catch{fail('Invalid JSON. Use a Latchyard plan file or edit the example.');}
+    object(p,'Plan');fields(p,['schema','title','minDelaySeconds','operations','scenario'],'Plan');
+    if(p.schema!==SCHEMA)fail('Unknown plan schema. Expected '+SCHEMA+'.');
+    const title=string(p.title,96,'Plan title'),minimum=integer(p.minDelaySeconds,0,MAX_DELAY,'Minimum delay');
+    if(!Array.isArray(p.operations)||p.operations.length<1||p.operations.length>MAX_OPS)fail('A plan needs 1–200 operations.');
+    const byId=new Map();
+    const ops=p.operations.map((raw,i)=>{
+      const pref='Operation '+(i+1);object(raw,pref);fields(raw,['id','label','queuedAt','delaySeconds','requestedAt','predecessor'],pref);
+      const key=id(raw.id,pref), label=string(raw.label,96,pref+' label');
+      if(byId.has(key))fail('Duplicate operation ID: '+key+'.');
+      const queued=utc(raw.queuedAt,pref+' queue time'), delay=integer(raw.delaySeconds,0,MAX_DELAY,pref+' delay');
+      if(delay<minimum)fail(key+': scheduling delay is below the fixed minimum of '+minimum+' seconds.');
+      const ready=boundedTime(queued+delay,key+' ready time'), requested=utc(raw.requestedAt,pref+' requested time');
+      const pred=raw.predecessor===null||raw.predecessor===undefined?null:id(raw.predecessor,pref+' predecessor');
+      const op={id:key,label,queued,delay,ready,requested,pred};byId.set(key,op);return op;
+    });
+    const topo=[],mark=new Map(),stack=[];
+    function visit(op) {
+      if(mark.get(op.id)===2)return;
+      if(mark.get(op.id)===1)fail('Dependency cycle: '+[...stack.slice(stack.indexOf(op.id)),op.id].join(' → ')+'.');
+      mark.set(op.id,1);stack.push(op.id);
+      if(op.pred!==null){if(!byId.has(op.pred))fail(op.id+': missing predecessor '+op.pred+'.');visit(byId.get(op.pred));}
+      stack.pop();mark.set(op.id,2);topo.push(op);
+    }
+    for(const op of [...ops].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0))visit(op);
+    const scenario={focus:ops[0].id,holdMinutes:0,inspectAt:null};
+    if(p.scenario!==undefined){
+      const q=object(p.scenario,'Scenario');fields(q,['focus','holdMinutes','inspectAt'],'Scenario');
+      scenario.focus=id(q.focus,'Scenario focus');if(!byId.has(scenario.focus))fail('Scenario focus does not exist.');
+      scenario.holdMinutes=integer(q.holdMinutes,0,MAX_HOLD,'Scenario hold in minutes');
+      if(q.inspectAt!==undefined&&q.inspectAt!==null) scenario.inspectAt=utc(q.inspectAt,'Inspection time');
+    }
+    const plan={title,minimum,ops,byId,topo,scenario};
+    // Catch the end-of-calendar bound without leaving a partially opened plan.
+    forecast(plan,scenario.focus,scenario.holdMinutes);
+    return plan;
+  }
+  function forecast(plan,focus,hold){
+    if(!plan.byId.has(focus))fail('Unknown operation to hold.');
+    integer(hold,0,MAX_HOLD,'Hold in minutes');
+    const rows=new Map();let rank=0;
+    for(const op of plan.topo){
+      const parent=op.pred===null?null:rows.get(op.pred);
+      const intent=boundedTime(op.requested+(op.id===focus?hold*60:0),op.id+' held request');
+      const base=Math.max(op.ready,op.requested,parent?parent.base:0);
+      const release=Math.max(op.ready,intent,parent?parent.release:0),shift=release-base;
+      const downstream=!!parent&&(parent.id===focus||parent.downstream);
+      const gates=[];
+      if(release===op.ready)gates.push('timer');
+      if(release===intent)gates.push('executor');
+      if(parent&&release===parent.release)gates.push('predecessor');
+      rows.set(op.id,{...op,rank:rank++,base,intent,release,shift,downstream,gates});
+    }
+    const run=[...rows.values()].sort((a,b)=>a.release-b.release||a.rank-b.rank);
+    const start=Math.min(...run.map(o=>Math.min(o.queued,o.requested))),end=Math.max(...run.map(o=>o.release));
+    // The axis must also work for a single zero-delay operation in the last second of year 9999.
+    const first=start===end&&start===MAX_TIME?start-1:start,last=end===start&&end<MAX_TIME?end+1:end;
+    return {focus,hold,rows,run,first,last,moved:run.filter(o=>o.shift>0).length,
+      downstreamMoved:run.filter(o=>o.downstream&&o.shift>0).length,
+      absorbed:run.filter(o=>o.downstream&&!o.shift).length,unrelated:run.filter(o=>!o.downstream&&o.id!==focus).length};
+  }
+  function state(row,at,view){
+    if(at<row.queued)return {clock:'Unset',gate:'Not queued',code:'unset'};
+    if(at<row.ready)return {clock:'Waiting',gate:'Timer running',code:'waiting'};
+    if(at>=row.release)return {clock:'Done',gate:'Simulated done',code:'done'};
+    if(row.pred!==null&&at<view.rows.get(row.pred).release)return {clock:'Ready',gate:'Predecessor pending',code:'blocked'};
+    return {clock:'Ready',gate:'Executor pending',code:'ready'};
+  }
+  function planJSON(plan,focus,hold,at) {
+    forecast(plan,focus,hold);
+    return JSON.stringify({schema:SCHEMA,title:plan.title,minDelaySeconds:plan.minimum,operations:plan.ops.map(o=>({
+      id:o.id,label:o.label,queuedAt:iso(o.queued),delaySeconds:o.delay,requestedAt:iso(o.requested),predecessor:o.pred
+    })),scenario:{focus,holdMinutes:hold,inspectAt:iso(at)}},null,2)+'\n';
+  }
+  function cell(x){
+    let s=String(x);if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+    return '"'+s.replaceAll('"','""')+'"';
+  }
+  function csv(plan,view,at){
+    const header=['order','operation_id','label','predecessor','queued_at_utc','timer_ready_utc','requested_utc','held_request_utc','baseline_slot_utc','scenario_slot_utc','shift_seconds','binding_gates','inspect_at_utc','rehearsed_clock','execution_gate'];
+    return [header,...view.run.map((o,i)=>{const s=state(o,at,view);return [i+1,o.id,o.label,o.pred??'',iso(o.queued),iso(o.ready),iso(o.requested),iso(o.intent),iso(o.base),iso(o.release),o.shift,o.gates.join('+'),iso(at),s.clock,s.gate];})].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+  }
+  return {SCHEMA,MAX_OPS,MAX_BYTES,MAX_HOLD,MAX_TIME,parse,forecast,state,utc,iso,planJSON,csv};
+})();
+if(typeof module==='object'&&module.exports)module.exports=Latch;</script><script>'use strict';const DEMO={"schema":"latchyard/plan-v1","title":"Harbor handover","minDelaySeconds":3600,"operations":[{"id":"registry","label":"Publish registry","queuedAt":"2026-05-04T08:00:00Z","delaySeconds":3600,"requestedAt":"2026-05-04T09:30:00Z","predecessor":null},{"id":"open-route","label":"Open route","queuedAt":"2026-05-04T08:15:00Z","delaySeconds":3600,"requestedAt":"2026-05-04T10:00:00Z","predecessor":"registry"},{"id":"send-notice","label":"Release notice","queuedAt":"2026-05-04T08:30:00Z","delaySeconds":3600,"requestedAt":"2026-05-04T10:15:00Z","predecessor":"open-route"},{"id":"mirror","label":"Refresh mirror","queuedAt":"2026-05-04T08:10:00Z","delaySeconds":5400,"requestedAt":"2026-05-04T10:30:00Z","predecessor":null},{"id":"archive","label":"Seal archive","queuedAt":"2026-05-04T09:00:00Z","delaySeconds":3600,"requestedAt":"2026-05-04T11:20:00Z","predecessor":"send-notice"}],"scenario":{"focus":"registry","holdMinutes":90,"inspectAt":"2026-05-04T10:15:00Z"}};(() => {
+  const $=id=>document.getElementById(id), fmtNum=n=>n.toLocaleString('en-US');
+  function el(tag,cl,value){const n=document.createElement(tag);if(cl)n.className=cl;if(value!==undefined)n.textContent=value;return n;}
+  const txt=(id,value)=>{$(id).textContent=value;};
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const date=s=>Latch.iso(s).slice(0,10);
+  function time(s){const t=Latch.iso(s).slice(11,19);return t.endsWith(':00')?t.slice(0,5):t;}
+  const stamp=s=>date(s)+' '+time(s)+' UTC';
+  function span(s){
+    if(s===0)return '0m';
+    const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+    return [d?d+'d':'',h?h+'h':'',m?m+'m':'',sec?sec+'s':''].filter(Boolean).join(' ');
+  }
+  function plus(s){return s?'+'+span(s):'0m';}
+  function msg(where,value){txt(where,value);$(where).hidden=!value;}
+  function announce(s){txt('announce',s);}
+  let plan,v,focus,hold,at,selected,page=0,expanded=false,fileVersion=0;
+  const PAGE=14;
+  function importText(s,example=false){
+    const next=Latch.parse(s),q=next.scenario,view=Latch.forecast(next,q.focus,q.holdMinutes);
+    const cursor=clamp(q.inspectAt??view.first,view.first,view.last);
+    plan=next;v=view;focus=q.focus;hold=q.holdMinutes;at=cursor;
+    selected=example&&plan.byId.has('open-route')?'open-route':focus;
+    page=0;expanded=false;$('search').value='';msg('control-error','');msg('time-error','');
+    $('focus').replaceChildren(...plan.ops.map(o=>{const opt=el('option','',o.label+' · '+o.id);opt.value=o.id;return opt;}));
+    renderAll();
+    const note=q.inspectAt!==null&&q.inspectAt!==at?' Inspection cursor moved to the nearest point on the timeline.':'';
+    announce('Opened '+plan.title+'. '+plan.ops.length+' operations.'+note);
+  }
+  function changeScenario(key,h){
+    let next;try{next=Latch.forecast(plan,key,h);}catch(error){msg('control-error',error.message);$('focus').value=focus;$('hold').value=String(hold);return;}
+    v=next;focus=key;hold=h;at=clamp(at,v.first,v.last);msg('control-error','');msg('time-error','');renderAll();
+    announce('Scenario updated. '+v.downstreamMoved+' dependent operations move later.');
+  }
+  function renderAll(){
+    txt('desk-title',plan.title);txt('board-meta',plan.ops.length+' operations  /  fixed minimum '+span(plan.minimum)+'  /  '+(date(v.first)===date(v.last)?date(v.first):date(v.first)+' to '+date(v.last))+' UTC');
+    txt('held',plus(hold*60));txt('later',String(v.downstreamMoved));txt('absorbed',String(v.absorbed));
+    const last=Math.max(...v.run.map(o=>o.release));txt('last',time(last));$('last').title=stamp(last);
+    $('focus').value=focus;$('hold').value=String(hold);$('baseline').disabled=!hold;
+    const ticks=[0,.25,.5,.75,1].map(f=>{const t=Math.round(v.first+(v.last-v.first)*f);const item=el('span','',time(t));item.title=stamp(t);if(date(v.first)!==date(v.last))item.textContent=date(t).slice(5)+' '+time(t);return item;});
+    $('ticks').replaceChildren(...ticks);renderRows();renderCursor();renderSheet();
+  }
+  function matches(){
+    const q=$('search').value.trim().toLowerCase();
+    return plan.ops.map(o=>v.rows.get(o.id)).filter(o=>(o.label+' '+o.id).toLowerCase().includes(q));
+  }
+  function pct(t){return clamp((t-v.first)/(v.last-v.first)*100,0,100);}
+  function segment(rail,cls,a,b){if(a===b)return;const n=el('i','segment '+cls);n.style.left=pct(a)+'%';n.style.width=(pct(b)-pct(a))+'%';rail.append(n);}
+  function marker(rail,cls,t){const n=el('i',cls);n.style.left=pct(t)+'%';rail.append(n);}
+  function renderRows(){
+    const match=matches();page=clamp(page,0,Math.max(0,Math.ceil(match.length/PAGE)-1));
+    const box=$('tracks');const frag=document.createDocumentFragment();
+    for(const o of match.slice(page*PAGE,(page+1)*PAGE)){
+      const btn=el('button','track');btn.type='button';btn.dataset.id=o.id;btn.setAttribute('aria-pressed',String(o.id===selected));
+      btn.setAttribute('aria-label',o.label+', '+o.id+'. Baseline '+stamp(o.base)+', scenario '+stamp(o.release)+'. '+(o.shift?plus(o.shift)+' later.':'Unchanged.')+' Inspect operation.');
+      const lab=el('span','lab');lab.append(el('strong','row-name',o.label),el('span','rowkey',o.id+(o.pred?' · after '+o.pred:'')));
+      const rail=el('span','rail');rail.setAttribute('aria-hidden','true');
+      segment(rail,'timer',o.queued,o.ready);segment(rail,'hold',o.ready,o.release);
+      marker(rail,'post qmark',o.queued);marker(rail,'post bmark',o.base);marker(rail,'post smark',o.release);marker(rail,'needle',at);
+      btn.append(lab,rail,el('span','delta'+(o.shift?' gain':''),o.shift?plus(o.shift):'No shift'));frag.append(btn);
+    }
+    box.replaceChildren(frag);$('not-found').hidden=!!match.length;$('pages').hidden=match.length<=PAGE;
+    txt('page',(page+1)+' / '+Math.max(1,Math.ceil(match.length/PAGE)));$('prev').disabled=page===0;$('next').disabled=(page+1)*PAGE>=match.length;
+  }
+  function select(key,moveToDetail=false){
+    if(!v.rows.has(key))return;selected=key;
+    for(const b of $('tracks').children)b.setAttribute('aria-pressed',String(b.dataset.id===selected));
+    renderDetail();if(moveToDetail)$('detail-title').focus();
+    announce('Inspecting '+plan.byId.get(key).label+'. '+Latch.state(v.rows.get(key),at,v).gate+'.');
+  }
+  function renderCursor(){
+    const s=$('cursor');s.min=String(v.first);s.max=String(v.last);s.value=String(at);s.setAttribute('aria-valuetext',stamp(at));
+    txt('cursor-key','Cursor '+time(at));txt('cursor-stamp',stamp(at));txt('start-time',time(v.first)+' UTC');txt('end-time',time(v.last)+' UTC');
+    const local=n=>Latch.iso(n).slice(0,-1);
+    $('at').min=local(v.first);$('at').max=local(v.last);$('at').value=local(at);
+    for(const line of $('tracks').querySelectorAll('.needle'))line.style.left=pct(at)+'%';
+    renderDetail();
+  }
+  function renderDetail(){
+    const o=v.rows.get(selected),s=Latch.state(o,at,v),p=o.pred===null?null:v.rows.get(o.pred);
+    txt('detail-title',o.label);txt('detail-id',o.id);txt('state-tag',s.gate);$('state-tag').dataset.code=s.code;
+    const why=s.code==='blocked'?'The timer is Ready, but '+p.label+' is not projected Done until '+stamp(p.release)+'.':
+      s.code==='waiting'?'The timer has not elapsed. It becomes Ready at '+stamp(o.ready)+'.':
+      s.code==='ready'?'The timer and predecessor gates are clear. The executor is not expected before '+stamp(o.intent)+'.':
+      s.code==='done'?'This call would be Done at the cursor if the ordered run sheet succeeded. This is not an on-chain receipt.':
+      'The operation is not queued at the inspection time; its planned queue time is '+stamp(o.queued)+'.';
+    txt('explain',why);
+    const items=[['Clock state',s.clock+(s.clock==='Done'?' (projected)':'')],['Predecessor',p?p.label:'None'],['Timer ready',stamp(o.ready)],['Held request',stamp(o.intent)],['Baseline slot',stamp(o.base)],['Scenario slot',stamp(o.release)]];
+    $('detail-grid').replaceChildren(...items.map(([k,val])=>{const d=el('div');d.append(el('dt','',k),el('dd','',val));return d;}));$('jump-gate').hidden=!p;
+  }
+  function renderSheet(){
+    txt('paper-meta',plan.title+' · '+plus(hold*60)+' on '+focus+' · projected operations: '+v.run.length);
+    const count=expanded?v.run.length:Math.min(8,v.run.length);
+    $('sheet-rows').replaceChildren(...v.run.slice(0,count).map((o,i)=>{
+      const d=el('div','run');const t=el('time','',stamp(o.release));t.dateTime=Latch.iso(o.release);
+      const what=el('div','run-op');what.append(el('b','',o.label),el('small','run-id',o.id+(o.pred?' · after '+o.pred:'')));
+      d.append(el('span','num',String(i+1).padStart(2,'0')),what,t,el('span','why',o.gates.join(' + ')));return d;
+    }));
+    $('show-more').hidden=v.run.length<=8;txt('show-more',expanded?'Show first 8':'Show all '+v.run.length+' slots');
+  }
+  function save(name,type,contents){
+    const url=URL.createObjectURL(new Blob([contents],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);announce('Prepared '+name+' for download.');
+  }
+  $('demo').addEventListener('click',()=>importText(JSON.stringify(DEMO),true));
+  $('focus').addEventListener('change',()=>changeScenario($('focus').value,hold));
+  $('hold').addEventListener('change',()=>{
+    const val=$('hold').value;
+    if(!/^\d{1,5}$/.test(val)||Number(val)>Latch.MAX_HOLD){msg('control-error','Enter a whole number from 0 to 10,080 minutes. The previous scenario is still displayed.');return;}
+    changeScenario(focus,Number(val));
+  });
+  $('baseline').addEventListener('click',()=>changeScenario(focus,0));$('sample-slip').addEventListener('click',()=>changeScenario(focus,90));
+  $('search').addEventListener('input',()=>{page=0;renderRows();announce(matches().length+' matching operations.');});
+  $('prev').addEventListener('click',()=>{page--;renderRows();if($('prev').disabled)$('next').focus();});
+  $('next').addEventListener('click',()=>{page++;renderRows();if($('next').disabled)$('prev').focus();});
+  $('tracks').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)select(b.dataset.id);});
+  $('jump-gate').addEventListener('click',()=>{const p=v.rows.get(selected).pred;if(!p)return;$('search').value='';page=Math.floor(plan.ops.findIndex(o=>o.id===p)/PAGE);renderRows();select(p,true);});
+  $('cursor').addEventListener('input',()=>{at=Number($('cursor').value);msg('time-error','');renderCursor();});
+  function go(){
+    try{let val=$('at').value;if(val.length===16)val+=':00';const t=Latch.utc(val+'Z','Inspection time');if(t<v.first||t>v.last)throw Error('Choose a time inside this timeline: '+stamp(v.first)+' through '+stamp(v.last)+'.');
+      at=t;msg('time-error','');renderCursor();announce('Cursor set to '+stamp(at)+'.');
+    }catch(error){msg('time-error',error.message);}
+  }
+  $('jump').addEventListener('click',go);$('at').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});
+  let printExpanded=false;
+  window.addEventListener('beforeprint',()=>{printExpanded=expanded;expanded=true;renderSheet();});
+  window.addEventListener('afterprint',()=>{expanded=printExpanded;renderSheet();});
+  $('print').addEventListener('click',()=>window.print());
+  $('show-more').addEventListener('click',()=>{expanded=!expanded;renderSheet();});
+  $('export-csv').addEventListener('click',()=>save('latchyard-run-sheet.csv','text/csv;charset=utf-8',Latch.csv(plan,v,at)));
+  $('export-plan').addEventListener('click',()=>save('latchyard-plan.json','application/json',Latch.planJSON(plan,focus,hold,at)));
+  $('open').addEventListener('click',()=>{fileVersion++;$('jsontext').value=Latch.planJSON(plan,focus,hold,at);$('jsonfile').value='';txt('file-note','');msg('import-error','');$('editor').showModal();$('jsonfile').focus();});
+  const close=()=>{$('editor').close();};$('close').addEventListener('click',close);$('cancel').addEventListener('click',close);
+  $('editor').addEventListener('close',()=>{if(!$('editor').open){fileVersion++;$('open').focus();}});
+  $('jsontext').addEventListener('input',()=>{fileVersion++;txt('file-note','');msg('import-error','');});
+  $('jsonfile').addEventListener('change',async()=>{
+    const f=$('jsonfile').files[0];if(!f)return;const ticket=++fileVersion;
+    try{if(f.size>Latch.MAX_BYTES)throw Error('Plan exceeds 512 KiB.');
+      const s=await f.text();if(ticket!==fileVersion)return;$('jsontext').value=s;txt('file-note','Loaded '+f.name+'. Choose Open this plan to apply.');msg('import-error','');
+    }catch(e){if(ticket===fileVersion)msg('import-error',e.message);}
+  });
+  $('apply').addEventListener('click',()=>{try{importText($('jsontext').value);close();}catch(e){msg('import-error',e.message+' The current plan is unchanged.');}});
+  importText(JSON.stringify(DEMO),true);
+})();</script>
+</body></html>

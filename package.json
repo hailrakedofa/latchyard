@@ -1,0 +1,10 @@
+{
+  "name": "latchyard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline OpenZeppelin timelock predecessor and execution timeline planner.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/engine.test.cjs"
+  }
+}
