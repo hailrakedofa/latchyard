@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Rehearse OpenZeppelin timelock handoffs offline. Scrub a UTC timeline, see predecessor gates, and export an ordered run sheet.">
+<title>Latchyard · Timelock handoff planner</title>
+<style>/* @STYLE */</style>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to planner</a>
+<header class="top wrap">
+<a class="brand" href="#workspace" aria-label="Latchyard planner"><svg aria-hidden="true" viewBox="0 0 34 34" width="34" height="34"><rect width="34" height="34" rx="6" fill="#173944"/><g fill="none" stroke="#e9fa8a" stroke-width="2.6"><path d="M6 9h6l11 16h5M6 25h6l11-16h5"/><path d="M6 17h22" stroke="#91dccc"/></g></svg>Latchyard</a>
+<span class="edition">FIELD TOOLS <i>/</i> GOVERNANCE</span><span class="offline"><b></b>Offline workspace</span>
+</header>
+<main class="wrap" id="workspace">
+<section class="brief" aria-labelledby="title"><div><p class="kicker"><span class="rule"></span>TIMELOCK PLANNING DESK</p><h1 id="title">Rehearse the handoff.</h1><p class="lead">Move one executor slot. See which operations wait, which have slack, and when the whole queue can move.</p></div>
+<div class="load-tools"><button id="open" class="btn light">Open plan…</button><button id="demo" class="btn text">Reset example</button></div></section>
+<dialog id="editor" aria-labelledby="edit-title"><div class="dialog-in"><div class="row-head"><div><p class="kicker">LOCAL INPUT / JSON</p><h2 id="edit-title">Open a rehearsal plan</h2></div><button class="btn light" id="close">Close</button></div><p class="muted">Load a Latchyard plan, or edit this copy. Use one UTC timestamp, fixed delay and optional predecessor per operation. Nothing is uploaded.</p>
+<label for="jsonfile">Read a local JSON file</label><input id="jsonfile" type="file" accept=".json,application/json"><label for="jsontext">Plan JSON</label><textarea id="jsontext" spellcheck="false" autocomplete="off" rows="10"></textarea>
+<p id="import-error" class="error" role="alert" hidden></p><p id="file-note" class="muted sm" role="status"></p>
+<div class="dialog-actions"><button id="apply" class="btn primary">Open this plan</button><button id="cancel" class="btn light">Cancel</button></div></div></dialog>
+<section class="desk" aria-labelledby="desk-title">
+<div class="desk-header"><div><p class="overline"><span class="lamp"></span>REHEARSAL BOARD</p><h2 id="desk-title">Harbor handover</h2><p class="deck" id="board-meta"></p></div><span class="circuit" aria-hidden="true"><svg viewBox="0 0 98 45" width="98" height="45"><path d="M3 10h24l25 24h41M3 34h39l26-24h25M3 22h90" stroke="#4b756f" stroke-width="2" fill="none"/><g fill="#dbf58a"><circle cx="27" cy="10" r="4"/><circle cx="69" cy="10" r="4"/><circle cx="52" cy="34" r="4"/></g></svg></span></div>
+<div class="impact"><div><span class="metric-label">HELD REQUEST</span><strong id="held">+90m</strong></div><div><span class="metric-label">DEPENDENTS LATER</span><strong id="later">2</strong></div><div><span class="metric-label">DEPENDENTS ON TIME</span><strong id="absorbed">1</strong></div><div><span class="metric-label">LAST SLOT</span><strong id="last">11:20</strong></div></div>
+<div class="board-toolbar"><div><label for="focus">Hold one executor</label><select id="focus"></select></div><div class="add-hold"><label for="hold">Extra hold (min)</label><input type="number" id="hold" min="0" max="10080" step="1" inputmode="numeric"></div><button class="small-dark" id="baseline">Clear hold</button><button class="small-dark" id="sample-slip">Try +90 min</button></div>
+<p id="control-error" class="error dark-error" role="alert" hidden></p>
+<div class="track-controls"><div><h3>Operation tracks</h3><span class="quiet">Queue → timer → execution slot</span></div><label class="search-label"><span class="sr">Find operation by ID or label</span><input type="search" id="search" placeholder="Find an operation" autocomplete="off"></label></div>
+<div class="tracks" id="tracks" role="group" aria-label="Operation timeline"></div>
+<div id="not-found" class="empty" hidden>No matching operation. Try another ID or label.</div>
+<div class="axis" aria-hidden="true"><span></span><div id="ticks"></div><span>UTC</span></div>
+<div class="board-footer"><div class="legend"><span><i class="lg wait"></i>Timer</span><span><i class="lg gate"></i>Hold / gate</span><span><i class="lg mark"></i>Baseline</span><span><i class="lg final"></i>Scenario</span><span><i class="lg cur"></i><span id="cursor-key">Cursor</span></span></div><div class="pages" id="pages" hidden><button id="prev" class="small-dark">Prev</button><span id="page"></span><button id="next" class="small-dark">Next</button></div></div>
+</section>
+<div class="lower">
+<section class="panel inspect" aria-labelledby="inspect-title"><div class="eyebrow">01 / INSPECTION POINT</div><div class="row-head"><h2 id="inspect-title">Read the clock</h2><span id="state-tag" class="badge"></span></div><label for="cursor">Rehearsal cursor <output id="cursor-stamp" for="cursor"></output></label><input id="cursor" type="range" step="1"><div class="cursor-edges"><span id="start-time"></span><span id="end-time"></span></div>
+<div class="exact"><label for="at">Exact UTC time</label><input id="at" type="datetime-local" step="1"><button id="jump" class="btn light">Set time</button></div><p id="time-error" class="error" role="alert" hidden></p></section>
+<section class="panel detail" aria-labelledby="detail-title"><div class="eyebrow">02 / SELECTED OPERATION</div><div class="row-head"><h2 id="detail-title" tabindex="-1"></h2><span class="id" id="detail-id"></span></div><p id="explain"></p>
+<dl id="detail-grid"></dl><button id="jump-gate" class="btn light small" hidden>Inspect predecessor</button></section></div>
+<section class="sheet panel" aria-labelledby="sheet-title"><div class="row-head"><div><div class="eyebrow">03 / HANDOFF</div><h2 id="sheet-title">Execution order</h2></div><div class="sheet-actions"><button id="export-csv" class="btn primary">Export run sheet</button><button id="export-plan" class="btn light">Save plan JSON</button><button id="print" class="btn light">Print</button></div></div><p id="paper-meta" class="paper-meta"></p><p class="muted">Projected UTC slots in dependency-safe order. Equal timestamps still require ordered successful calls.</p><div id="sheet-rows" class="sheet-rows"></div><button id="show-more" class="btn light small" hidden></button>
+</section>
+<details class="method"><summary>What this rehearsal does and does not check</summary><div><p>This planner mirrors the timing and predecessor gates in OpenZeppelin Contracts v5.4.0 TimelockController. It treats operation IDs as local aliases. A clock can show Ready before its predecessor is Done. Each projected slot is the latest of its timer, its executor’s no-earlier-than time, and its predecessor’s projected completion.</p><p>Each row assumes one successful schedule and execution, a fixed minimum delay, the necessary roles, and no cancellation, revert, reorg, gas or inclusion delay. A hold is a planning assumption, not an on-chain action. Slots at the same second require parent-first ordering. No actual execution or account access occurs. Change the plan if any assumption changes.</p></div></details>
+<p class="sr" id="announce" role="status"></p></main>
+<footer class="foot wrap"><b>Latchyard</b><span>Local rehearsal. No RPC. No wallet.</span></footer>
+<script>/* @ENGINE */</script><script>'use strict';const DEMO=/* @DEMO */;/* @APP */</script>
+</body></html>
