@@ -1,0 +1,52 @@
+{
+  "schema": "latchyard/plan-v1",
+  "title": "Harbor handover",
+  "minDelaySeconds": 3600,
+  "operations": [
+    {
+      "id": "registry",
+      "label": "Publish registry",
+      "queuedAt": "2026-05-04T08:00:00Z",
+      "delaySeconds": 3600,
+      "requestedAt": "2026-05-04T09:30:00Z",
+      "predecessor": null
+    },
+    {
+      "id": "open-route",
+      "label": "Open route",
+      "queuedAt": "2026-05-04T08:15:00Z",
+      "delaySeconds": 3600,
+      "requestedAt": "2026-05-04T10:00:00Z",
+      "predecessor": "registry"
+    },
+    {
+      "id": "send-notice",
+      "label": "Release notice",
+      "queuedAt": "2026-05-04T08:30:00Z",
+      "delaySeconds": 3600,
+      "requestedAt": "2026-05-04T10:15:00Z",
+      "predecessor": "open-route"
+    },
+    {
+      "id": "mirror",
+      "label": "Refresh mirror",
+      "queuedAt": "2026-05-04T08:10:00Z",
+      "delaySeconds": 5400,
+      "requestedAt": "2026-05-04T10:30:00Z",
+      "predecessor": null
+    },
+    {
+      "id": "archive",
+      "label": "Seal archive",
+      "queuedAt": "2026-05-04T09:00:00Z",
+      "delaySeconds": 3600,
+      "requestedAt": "2026-05-04T11:20:00Z",
+      "predecessor": "send-notice"
+    }
+  ],
+  "scenario": {
+    "focus": "registry",
+    "holdMinutes": 90,
+    "inspectAt": "2026-05-04T10:15:00Z"
+  }
+}
